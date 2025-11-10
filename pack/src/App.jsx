@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 function App() {
   const queryClient = useQueryClient()
@@ -14,15 +14,19 @@ function App() {
      await axios.post('https://jsonplaceholder.typicode.com/todos', info)
      return info
   }
-
+  const transformToUpperCase = useCallback((data)=>{
+     return data.map((postss) => ({title: postss.title.toUpperCase()}))
+  }, [])
   const {data, error, isLoading} = useQuery({
     queryKey: ['posts'], 
     queryFn: () => getData(),
+    select: transformToUpperCase,
   })
   const { mutate, isError} = useMutation({mutationFn: handleSubmission,
    onSuccess: () => {
       queryClient.invalidateQueries({queryKey: ['posts'], exact: true})
    }
+ 
   }
   )
 
